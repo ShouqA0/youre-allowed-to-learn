@@ -42,10 +42,6 @@ To try the game on your machine:
 2. Open the `index.html` file in any web browser.
 3. Enjoy the experience!
 
-## 📸 Screenshots
-
-*(You can add screenshots of the game here later)*
-
 ---
 
 ## 💭 Project Message
