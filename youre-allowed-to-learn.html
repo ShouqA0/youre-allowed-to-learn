@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>You're Allowed to Learn – Learning Under Anxiety</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#0f172a, #1f2933);
+      color: hsla(320, 50%, 74%, 0.813);
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      background: hsl(322, 60%, 34%);
+      border-radius: 16px;
+      box-shadow: 0 0 20px hsla(334, 69%, 41%, 0.4);
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: lch(55.66% 57.99 340.57);
+      margin-bottom: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: hsl(319, 78%, 75%);
+    }
+
+    .scenario {
+      background: lch(24.26% 36.61 355.52);
+      border-left: 4px solid hsl(320, 78%, 70%);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .code-block {
+      background: hsl(0, 0%, 0%);
+      color: hsl(330, 70%, 81%);
+      font-family: "Consolas", "Courier New", monospace;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .blank {
+      color: #fb7185;
+      font-weight: bold;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: hwb(326 31% 34%);
+      color:  hsl(325, 15%, 58%);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px hsl(319, 92%, 70%);
+      background: hwb(324 69% 6%);
+    }
+
+    .option-btn.correct {
+      border: 1px solid hsl(323, 85%, 69%);
+    }
+
+    .option-btn.wrong {
+      border: 1px solid hsl(323, 85%, 69%);
+    }
+
+    .feedback {
+      min-height: 60px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .feedback.positive {
+      background: rgba(22, 163, 74, 0.15);
+      border-left: 3px solid #4ade80;
+    }
+
+    .feedback.negative {
+      background: rgba(22, 163, 74, 0.15);
+      border-left: 3px solid #fb7185;
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: hsl(324, 87%, 18%);
+      margin-top: 6px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: lch(74.41% 24.55 357.23);
+      color: hwb(334 55% 1%);
+    }
+
+    .btn-primary:disabled {
+      background: hsl(319, 54%, 57%);
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid hsl(316, 60%, 69%);
+      color: hsl(319, 54%, 57%);
+    }
+
+    .summary {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-right: 4px;
+      margin-top: 4px;
+      background: hsl(326, 24%, 62%);
+      color: oklab(32.102000000000004% 0.11832 -0.02584 / 0.632);
+    }
+
+    .tag-negative {
+      border: 1px solid hsl(351, 80%, 79%);
+    }
+
+    .tag-positive {
+      border: 1px solid #4ade80;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 10px;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>You’re Allowed to Learn</h1>
+    <p class="subtitle">
+      A gentle coding game about learning, fear, and the thoughts we choose while we grow.
+    </p>
+
+    <div class="top-bar">
+      <div id="levelLabel">Level 1</div>
+      <div id="scoreLabel">Growth Points: 0</div>
+    </div>
+
+    <div id="gameArea">
+      <!-- Scenario -->
+      <div class="scenario" id="scenarioText"></div>
+
+      <!-- Code -->
+      <div class="code-block" id="codeBlock"></div>
+
+      <!-- Options -->
+      <div class="options" id="optionsContainer"></div>
+
+      <!-- Feedback -->
+      <div id="feedbackBox" class="feedback"></div>
+
+      <div class="controls">
+        <button class="btn btn-secondary" id="retryBtn" onclick="retryLevel()" disabled>
+          Try again
+        </button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextLevel()" disabled>
+          Next
+        </button>
+      </div>
+    </div>
+
+    <div id="summaryBox" class="summary" style="display:none;"></div>
+  </div>
+
+  <script>
+    // Levels: each level is a belief / situation you faced in the bootcamp.
+    const levels = [
+      {
+        title: "Starting with no basics",
+        emotions: ["fear", "anxiety", "feeling not enough"],
+        scenario:
+          "You just joined the bootcamp. Everyone seems faster. You feel your heart race and your mind says: 'I don't even know the basics. Maybe I shouldn't be here.'",
+        code: [
+          "// Thought pattern when starting to learn",
+          "function startLearning() {",
+          "  let belief = __BLANK__;",
+          "  return belief;",
+          "}"
+        ],
+        options: [
+          {
+            text: `"I am already behind. I will never catch up."`,
+            type: "negative",
+            feedback:
+              "This thought is understandable, especially in a new place. But it closes the door to learning. When your mind says 'never', your brain stops looking for small next steps."
+          },
+          {
+            text: `"It's okay not to know yet. I can learn one small piece at a time."`,
+            type: "positive",
+            feedback:
+              "This thought is kind and realistic. It accepts that you are a beginner and opens space for progress. Your nervous system can calm down enough to actually learn."
+          }
+        ]
+      },
+      {
+        title: "Overthinking all possible problems",
+        emotions: ["overthinking", "future problems", "tension"],
+        scenario:
+          "Before even writing one line of code, your brain starts listing everything that might go wrong: 'What if I fail the tasks, what if they judge me, what if I can't finish the project?'",
+        code: [
+          "// How the mind handles future problems",
+          "function handleFuture() {",
+          "  let focus = __BLANK__;",
+          "  return focus;",
+          "}"
+        ],
+        options: [
+          {
+            text: `"I must solve every future problem in my head before I even start."`,
+            type: "negative",
+            feedback:
+              "This feels like control, but it actually freezes you. The brain becomes busy predicting instead of practicing. Learning happens in action, not in endless mental simulations."
+          },
+          {
+            text: `"I can start with one small step. I will face each problem when it actually comes."`,
+            type: "positive",
+            feedback:
+              "This thought gives your brain permission to move. You reduce anxiety by bringing attention back to the next tiny real step, which builds confidence little by little."
+          }
+        ]
+      },
+      {
+        title: "Comparing to others",
+        emotions: ["not enough", "inadequate", "self-doubt"],
+        scenario:
+          "You look around and it feels like everyone else understands faster. Your mind whispers: 'They belong here. I don't.'",
+        code: [
+          "// Response to comparison",
+          "function compareMyself() {",
+          "  let selfTalk = __BLANK__;",
+          "  return selfTalk;",
+          "}"
+        ],
+        options: [
+          {
+            text: `"If I am not the best, I am a failure."`,
+            type: "negative",
+            feedback:
+              "This belief turns learning into a constant threat. It ignores that growth is messy and personal. Under this pressure, it's hard for your brain to play, explore, and make mistakes safely."
+          },
+          {
+            text: `"Everyone learns at a different speed. My pace is still valid and worthy."`,
+            type: "positive",
+            feedback:
+              "This belief respects your own journey. When you allow yourself a human speed, your brain feels safer to ask questions, practice, and actually improve."
+          }
+        ]
+      },
+      {
+        title: "Adapting to a new environment",
+        emotions: ["difficulty adapting", "feeling out of place"],
+        scenario:
+          "New people, new rules, new tools. You feel lost and your thoughts say: 'If I don't adapt immediately, it means I'm weak.'",
+        code: [
+          "// Adapting to a new space",
+          "function adaptEnvironment() {",
+          "  let interpretation = __BLANK__;",
+          "  return interpretation;",
+          "}"
+        ],
+        options: [
+          {
+            text: `"Struggling to adapt means something is wrong with me."`,
+            type: "negative",
+            feedback:
+              "This thought adds shame on top of normal adjustment stress. It makes your body feel even more unsafe, which can increase overthinking and panic."
+          },
+          {
+            text: `"Needing time to adapt is normal. My brain is just learning a new rhythm."`,
+            type: "positive",
+            feedback:
+              "This interpretation is gentle and realistic. It honors your nervous system. When you see adjustment as a process, not a failure, your mind relaxes enough to learn the new rhythm."
+          }
+        ]
+      },
+      {
+        title: "Facing errors and bugs",
+        emotions: ["fear", "frustration", "self-criticism"],
+        scenario:
+          "You finally write some code. It shows an error. Your chest tightens and a thought appears: 'See? I really can't code.'",
+        code: [
+          "// The meaning we give to errors",
+          "function handleError() {",
+          "  let meaning = __BLANK__;",
+          "  return meaning;",
+          "}"
+        ],
+        options: [
+          {
+            text: `"Errors prove that I'm not meant for coding."`,
+            type: "negative",
+            feedback:
+              "This belief makes every bug feel like proof against you. It turns a normal part of learning into a personal attack, which increases panic and avoidance."
+          },
+          {
+            text: `"Errors are part of how coders learn. This is a normal step, not a final judgment."`,
+            type: "positive",
+            feedback:
+              "This belief transforms an error into information. Your brain can stay curious instead of ashamed, and curiosity is exactly what supports deep learning."
+          }
+        ]
+      }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    function renderLevel() {
+      const level = levels[currentLevel];
+
+      document.getElementById("levelLabel").textContent =
+        "Level " + (currentLevel + 1) + " – " + level.title;
+      document.getElementById("scoreLabel").textContent =
+        "Growth Points: " + score;
+
+      // Scenario text
+      const scenarioBox = document.getElementById("scenarioText");
+      scenarioBox.innerHTML =
+        "<b>Scenario:</b> " +
+        level.scenario +
+        "<br><br><b>Emotions:</b> " +
+        level.emotions.map(e => `<span class='tag tag-negative'>${e}</span>`).join(" ");
+
+      // Code block
+      const codeBlock = document.getElementById("codeBlock");
+      const codeHtml = level.code
+        .map(line => line.replace("__BLANK__", "<span class='blank'>__ ? __</span>"))
+        .join("<br>");
+      codeBlock.innerHTML = codeHtml;
+
+      // Options
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      level.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn " + (opt.type === "positive" ? "correct" : "wrong");
+        btn.textContent = opt.text;
+        btn.onclick = () => handleAnswer(index);
+        optionsContainer.appendChild(btn);
+      });
+
+      // Reset feedback and buttons
+      const feedbackBox = document.getElementById("feedbackBox");
+      feedbackBox.innerHTML = "";
+      feedbackBox.className = "feedback";
+      document.getElementById("nextBtn").disabled = true;
+      document.getElementById("retryBtn").disabled = true;
+      hasAnswered = false;
+    }
+
+    function handleAnswer(optionIndex) {
+      if (hasAnswered) return;
+      hasAnswered = true;
+
+      const level = levels[currentLevel];
+      const chosen = level.options[optionIndex];
+      const feedbackBox = document.getElementById("feedbackBox");
+
+      // Update feedback style and text
+      if (chosen.type === "positive") {
+        score += 10;
+        feedbackBox.className = "feedback positive";
+        feedbackBox.innerHTML =
+          "🌱 <b>Supportive thought chosen.</b><br>" +
+          chosen.feedback +
+          "<div class='small-note'>You just practiced choosing a belief that makes learning safer for your nervous system.</div>";
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("retryBtn").disabled = true;
+      } else {
+        feedbackBox.className = "feedback negative";
+        feedbackBox.innerHTML =
+          "💔 <b>This thought is very understandable.</b><br>" +
+          chosen.feedback +
+          "<div class='small-note'>You are not wrong or bad for having this thought. The game simply shows how it can block learning, and invites you to try a kinder line of code.</div>";
+        document.getElementById("retryBtn").disabled = false;
+        document.getElementById("nextBtn").disabled = true;
+      }
+
+      // Update score label
+      document.getElementById("scoreLabel").textContent =
+        "Growth Points: " + score;
+    }
+
+    function retryLevel() {
+      hasAnswered = false;
+      const feedbackBox = document.getElementById("feedbackBox");
+      feedbackBox.innerHTML = "";
+      feedbackBox.className = "feedback";
+      document.getElementById("retryBtn").disabled = true;
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      if (currentLevel >= levels.length) {
+        endGame();
+      } else {
+        renderLevel();
+      }
+    }
+
+    function endGame() {
+      document.getElementById("gameArea").style.display = "none";
+      const summary = document.getElementById("summaryBox");
+      summary.style.display = "block";
+
+      summary.innerHTML =
+        "<h2>Game Reflection</h2>" +
+        "<p>You reached the end of this small journey.</p>" +
+        "<p>This game was not about being perfect at coding. It was about noticing how your thoughts in moments of fear, anxiety, and self-doubt can change the way your brain learns.</p>" +
+        "<p>Every time you chose a kinder, more balanced line of code, you were practicing a new belief:</p>" +
+        "<ul>" +
+        "<li>I am allowed to be a beginner.</li>" +
+        "<li>I don't have to solve every problem in my head first.</li>" +
+        "<li>My pace is still valid.</li>" +
+        "<li>Needing time to adapt is human.</li>" +
+        "<li>Errors are part of learning, not proof that I should give up.</li>" +
+        "</ul>" +
+        "<p>Your final Growth Points: <b>" + score + "</b></p>" +
+        "<p style='font-size:13px;color:#9ca3af;'>If your feelings ever feel too heavy or overwhelming, it's always okay to ask for support from someone you trust or a mental health professional. You don't have to carry learning and emotions alone.</p>";
+    }
+
+    // Start the game
+    renderLevel();
+  </script>
+</body>
+</html>
